@@ -4,14 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WorkRob - Помощник с домашними заданиями от TrenchHub</title>
+  <!-- Подключение иконки приложения во вкладке браузера -->
+  <link rel="icon" type="image/png" href="icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --mono-line: rgba(255, 255, 255, 0.22);
-      --green-chalk: #f3fbf6;
+      --bg-canvas: #080809;
+      --card-border: #28282e;
+      --green-chalk: #f2fbf5;
     }
 
     html {
@@ -20,82 +23,73 @@
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #090a0c;
+      background-color: var(--bg-canvas);
       color: #f9fafb;
       margin: 0;
       min-height: 100vh;
       overflow-x: hidden;
     }
 
-    /* Чёрный фон доски с чёткими белыми математическими заданиями и формулами */
-    .chalkboard-bg {
+    /* Математическая доска на заднем плане */
+    .math-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.94;
+      opacity: 0.78;
     }
 
-    .chalkboard-scrim {
+    .math-scrim {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background: radial-gradient(
-        circle at 50% 25%,
-        rgba(9, 10, 12, 0.14) 0%,
-        rgba(9, 10, 12, 0.38) 65%,
-        rgba(6, 7, 9, 0.58) 100%
+        circle at 50% 24%,
+        rgba(8, 8, 9, 0.22) 0%,
+        rgba(8, 8, 9, 0.52) 65%,
+        rgba(8, 8, 9, 0.76) 100%
       );
     }
 
-    /* Полупрозрачная вставка для первого заголовка и описания, а также карточек ниже */
-    .hero-glass-insert {
-      background: rgba(11, 12, 15, 0.76);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
-    }
-
-    .mono-card {
-      background: rgba(14, 15, 17, 0.84);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid var(--mono-line);
+    /* Тёмные карточки в стиле окна WorkRob */
+    .dark-panel {
+      background: rgba(14, 14, 17, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--card-border);
       transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
-    .mono-card:hover {
-      border-color: rgba(255, 255, 255, 0.38);
-      transform: translateY(-2px);
+    .dark-panel:hover {
+      border-color: #3a3a44;
     }
 
-    /* Зелёная школьная мини-доска в деревянной рамке с полкой для мела и ластиком */
-    .green-mini-board {
-      background-color: #235d3b;
+    /* Зелёная школьная мини-доска в правой колонке героя */
+    .green-board {
+      background-color: #215938;
       background-image:
-        radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.08), transparent 55%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(14, 41, 25, 0.58) 100%);
-      border: 8px solid #6b3e26;
+        radial-gradient(circle at 22% 16%, rgba(255, 255, 255, 0.09), transparent 55%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(12, 36, 22, 0.62) 100%);
+      border: 8px solid #6a3d25;
       box-shadow:
-        inset 0 0 0 2px #3e2213,
+        inset 0 0 0 2px #3d2112,
         0 18px 36px rgba(0, 0, 0, 0.7);
       color: var(--green-chalk);
     }
 
-    .chalk-tray {
-      background: linear-gradient(180deg, #7c482c 0%, #562f1b 100%);
-      border-top: 2px solid #965b3a;
+    .chalk-ledge {
+      background: linear-gradient(180deg, #7a472b 0%, #532d19 100%);
+      border-top: 2px solid #955a39;
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
     }
 
-    .chalk-title {
+    .chalk-heading {
       font-family: 'Caveat', cursive;
       letter-spacing: 0.01em;
     }
 
-    .step-check:checked + .step-label {
+    .checklist-input:checked + .checklist-text {
       color: #ffffff;
       text-decoration: line-through;
       text-decoration-color: rgba(255, 255, 255, 0.55);
@@ -103,104 +97,114 @@
   </style>
 </head>
 <body>
-  <!-- Чёрный фон с белыми математическими заданиями, уравнениями, дробями и геометрией -->
-  <div class="chalkboard-bg" aria-hidden="true">
+  <!-- Фоновые формулы, уравнения, дроби и геометрические схемы -->
+  <div class="math-bg" aria-hidden="true">
     <svg class="w-full h-full" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-      <g stroke="#ffffff" stroke-opacity="0.88" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <!-- Блок 1: Интеграл и формула нормального распределения -->
-        <path d="M78 105C62 105 60 132 58 164C56 196 52 214 36 214" />
-        <text x="90" y="116" fill="#ffffff" fill-opacity="0.94" font-size="18" font-family="Caveat, cursive">b</text>
-        <text x="42" y="234" fill="#ffffff" fill-opacity="0.94" font-size="18" font-family="Caveat, cursive">a</text>
-        <text x="104" y="170" fill="#ffffff" fill-opacity="0.96" font-size="34" font-family="Caveat, cursive">f(x) = 1 / (σ√2π) · exp(-(x - μ)² / 2σ²)</text>
+      <g stroke="#ffffff" stroke-opacity="0.72" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Интеграл и формула распределения -->
+        <path d="M74 108C58 108 56 135 54 166C52 197 48 214 32 214" />
+        <text x="86" y="118" fill="#ffffff" fill-opacity="0.82" font-size="18" font-family="Caveat, cursive">b</text>
+        <text x="38" y="234" fill="#ffffff" fill-opacity="0.82" font-size="18" font-family="Caveat, cursive">a</text>
+        <text x="100" y="170" fill="#ffffff" fill-opacity="0.86" font-size="32" font-family="Caveat, cursive">f(x) = 1 / (σ√2π) · exp(-(x - μ)² / 2σ²)</text>
 
-        <!-- Блок 2: Школьные примеры со степенями и уравнениями -->
-        <text x="84" y="295" fill="#ffffff" fill-opacity="0.94" font-size="30" font-family="Caveat, cursive">1) a⁵ · a⁻² = a³   2) 3x + 7 = 22</text>
-        <text x="84" y="338" fill="#ffffff" fill-opacity="0.9" font-size="28" font-family="Caveat, cursive">x² - 5x + 6 = 0   →   x₁ = 2, x₂ = 3</text>
+        <!-- Алгебра и квадратные уравнения -->
+        <text x="76" y="305" fill="#ffffff" fill-opacity="0.82" font-size="29" font-family="Caveat, cursive">1) a⁵ · a⁻² = a³   2) 3x + 7 = 22</text>
+        <text x="76" y="346" fill="#ffffff" fill-opacity="0.78" font-size="27" font-family="Caveat, cursive">x² - 5x + 6 = 0   →   x₁ = 2, x₂ = 3</text>
 
-        <!-- Блок 3: Парабола и координатная ось -->
-        <path d="M515 295C560 290 584 205 618 205C652 205 676 290 722 295" />
-        <line x1="495" y1="295" x2="745" y2="295" stroke-opacity="0.62" />
-        <text x="530" y="128" fill="#ffffff" fill-opacity="0.94" font-size="32" font-family="Caveat, cursive">(ln x)' = 1/x   (xⁿ)' = n·xⁿ⁻¹</text>
-        <text x="530" y="172" fill="#ffffff" fill-opacity="0.9" font-size="30" font-family="Caveat, cursive">logₐ(xy) = logₐ x + logₐ y</text>
+        <!-- Парабола и производные -->
+        <path d="M510 300C555 295 578 210 612 210C646 210 670 295 716 300" />
+        <line x1="490" y1="300" x2="738" y2="300" stroke-opacity="0.52" />
+        <text x="522" y="128" fill="#ffffff" fill-opacity="0.82" font-size="30" font-family="Caveat, cursive">(ln x)' = 1/x   (xⁿ)' = n·xⁿ⁻¹</text>
+        <text x="522" y="170" fill="#ffffff" fill-opacity="0.78" font-size="28" font-family="Caveat, cursive">logₐ(xy) = logₐ x + logₐ y</text>
 
-        <!-- Блок 4: Прямоугольный параллелепипед и диаграммы множеств -->
-        <rect x="815" y="205" width="135" height="62" />
-        <polygon points="815,205 841,183 976,183 950,205" />
-        <polygon points="950,205 976,183 976,245 950,267" />
-        <text x="820" y="302" fill="#ffffff" fill-opacity="0.92" font-size="28" font-family="Caveat, cursive">V = a · b · c   P = 2(a + b)</text>
+        <!-- Параллелепипед и диаграммы множеств -->
+        <rect x="815" y="205" width="132" height="60" />
+        <polygon points="815,205 840,184 972,184 947,205" />
+        <polygon points="947,205 972,184 972,244 947,265" />
+        <text x="818" y="302" fill="#ffffff" fill-opacity="0.8" font-size="27" font-family="Caveat, cursive">V = a · b · c   P = 2(a + b)</text>
 
-        <circle cx="1155" cy="135" r="58" />
-        <circle cx="1212" cy="135" r="58" />
-        <circle cx="1183" cy="186" r="54" stroke-opacity="0.74" />
-        <text x="1126" y="140" fill="#ffffff" fill-opacity="0.94" font-size="24" font-family="Caveat, cursive">a</text>
-        <text x="1228" y="140" fill="#ffffff" fill-opacity="0.94" font-size="24" font-family="Caveat, cursive">b</text>
-        <text x="1178" y="216" fill="#ffffff" fill-opacity="0.94" font-size="24" font-family="Caveat, cursive">c</text>
+        <circle cx="1150" cy="135" r="56" />
+        <circle cx="1206" cy="135" r="56" />
+        <circle cx="1178" cy="185" r="52" stroke-opacity="0.62" />
+        <text x="1122" y="140" fill="#ffffff" fill-opacity="0.82" font-size="23" font-family="Caveat, cursive">a</text>
+        <text x="1222" y="140" fill="#ffffff" fill-opacity="0.82" font-size="23" font-family="Caveat, cursive">b</text>
+        <text x="1173" y="214" fill="#ffffff" fill-opacity="0.82" font-size="23" font-family="Caveat, cursive">c</text>
 
-        <!-- Блок 5: Площади, дроби, углы и треугольник -->
-        <text x="90" y="485" fill="#ffffff" fill-opacity="0.94" font-size="32" font-family="Caveat, cursive">S = 4πR²   V = 4/3 πR³   sin²α + cos²α = 1</text>
-        <text x="90" y="532" fill="#ffffff" fill-opacity="0.9" font-size="30" font-family="Caveat, cursive">∫ xⁿ dx = xⁿ⁺¹/(n+1) + C   2/5 + 3/10 = 7/10</text>
+        <!-- Формулы площадей, тригонометрия и дроби -->
+        <text x="82" y="505" fill="#ffffff" fill-opacity="0.82" font-size="30" font-family="Caveat, cursive">S = 4πR²   V = 4/3 πR³   sin²α + cos²α = 1</text>
+        <text x="82" y="550" fill="#ffffff" fill-opacity="0.78" font-size="28" font-family="Caveat, cursive">∫ xⁿ dx = xⁿ⁺¹/(n+1) + C   2/5 + 3/10 = 7/10</text>
 
-        <!-- Прямоугольный треугольник с теоремой Пифагора -->
-        <polygon points="365,675 515,675 365,575" />
-        <polyline points="365,659 381,659 381,675" />
-        <text x="275" y="632" fill="#ffffff" fill-opacity="0.94" font-size="26" font-family="Caveat, cursive">a = 6</text>
-        <text x="422" y="704" fill="#ffffff" fill-opacity="0.94" font-size="26" font-family="Caveat, cursive">b = 8</text>
-        <text x="450" y="618" fill="#ffffff" fill-opacity="0.94" font-size="26" font-family="Caveat, cursive">c² = a² + b²</text>
+        <!-- Прямоугольный треугольник -->
+        <polygon points="355,685 505,685 355,585" />
+        <polyline points="355,669 371,669 371,685" />
+        <text x="268" y="642" fill="#ffffff" fill-opacity="0.82" font-size="25" font-family="Caveat, cursive">a = 6</text>
+        <text x="412" y="714" fill="#ffffff" fill-opacity="0.82" font-size="25" font-family="Caveat, cursive">b = 8</text>
+        <text x="440" y="628" fill="#ffffff" fill-opacity="0.82" font-size="25" font-family="Caveat, cursive">c² = a² + b²</text>
 
-        <!-- Сфера -->
-        <circle cx="645" cy="545" r="52" />
-        <ellipse cx="645" cy="545" rx="52" ry="17" stroke-dasharray="5 5" />
+        <!-- Сфера и графики -->
+        <circle cx="645" cy="555" r="50" />
+        <ellipse cx="645" cy="555" rx="50" ry="16" stroke-dasharray="5 5" />
 
-        <!-- Блок 6: Корни, константы и производная показательной функции -->
-        <text x="720" y="620" fill="#ffffff" fill-opacity="0.94" font-size="32" font-family="Caveat, cursive">√2 = 1,41   π = 3,14   √144 = 12</text>
-        <text x="720" y="668" fill="#ffffff" fill-opacity="0.92" font-size="34" font-family="Caveat, cursive">Σ   (eˣ)' = eˣ   a⁰ = 1 (a ≠ 0)</text>
+        <text x="720" y="630" fill="#ffffff" fill-opacity="0.82" font-size="30" font-family="Caveat, cursive">√2 = 1,41   π = 3,14   √144 = 12</text>
+        <text x="720" y="676" fill="#ffffff" fill-opacity="0.8" font-size="31" font-family="Caveat, cursive">Σ   (eˣ)' = eˣ   a⁰ = 1 (a ≠ 0)</text>
 
-        <!-- Графики функций в правом нижнем углу -->
         <line x1="995" y1="815" x2="1395" y2="815" />
         <line x1="1020" y1="560" x2="1020" y2="840" />
-        <path d="M1020 740C1070 610 1115 790 1170 655C1225 520 1280 760 1375 615" stroke-width="2.2" />
-        <path d="M1020 775C1085 735 1140 620 1210 715C1270 795 1320 680 1380 725" stroke-dasharray="6 6" stroke-opacity="0.78" />
+        <path d="M1020 740C1070 610 1115 790 1170 655C1225 520 1280 760 1375 615" stroke-width="2" />
+        <path d="M1020 775C1085 735 1140 620 1210 715C1270 795 1320 680 1380 725" stroke-dasharray="6 6" stroke-opacity="0.65" />
       </g>
     </svg>
   </div>
-  <div class="chalkboard-scrim" aria-hidden="true"></div>
+  <div class="math-scrim" aria-hidden="true"></div>
 
-  <!-- Шапка -->
-  <header class="relative z-10 border-b border-white/20 bg-[#090a0c]/88 backdrop-blur-md sticky top-0">
+  <!-- Шапка сайта -->
+  <header class="relative z-10 border-b border-[#28282e] bg-[#080809]/90 backdrop-blur-md sticky top-0">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <a href="#top" class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg border border-white/35 bg-white text-[#090a0c] font-extrabold text-base flex items-center justify-center">
-          W
-        </div>
-        <div class="text-sm sm:text-base text-[#d1d5db]">
+        <span class="relative w-9 h-9 rounded-lg border border-[#28282e] bg-[#111113] flex items-center justify-center overflow-hidden shrink-0">
+          <!-- Иконка приложения icon.png с безопасным резервом на букву W -->
+          <img
+            id="brandIconImg"
+            src="icon.png"
+            alt="WorkRob"
+            class="w-full h-full object-cover"
+            onerror="this.style.display='none'; document.getElementById('brandIconFallback').style.display='flex';"
+          />
+          <span
+            id="brandIconFallback"
+            style="display:none;"
+            class="w-full h-full items-center justify-center bg-white text-[#080809] font-extrabold text-base"
+          >W</span>
+        </span>
+        <div class="text-sm sm:text-base text-[#b5b5bd]">
           <span class="font-bold text-white">WorkRob</span>
-          <span class="mx-1.5 text-[#9ca3af]">-</span>
+          <span class="mx-1.5 text-[#8e8e98]">-</span>
           <span>проект</span>
           <strong class="font-bold text-white ml-1">TrenchHub</strong>
         </div>
       </a>
 
-      <nav class="hidden md:flex items-center gap-7 text-sm text-[#d1d5db]">
+      <nav class="hidden md:flex items-center gap-7 text-sm text-[#b5b5bd]">
         <a href="#about" class="hover:text-white transition-colors">О программе</a>
         <a href="#safety" class="hover:text-white transition-colors">Не вирус</a>
         <a href="#unpack" class="hover:text-white transition-colors">Распаковка</a>
         <a href="#faq" class="hover:text-white transition-colors">Вопросы</a>
       </nav>
 
-      <a href="#unpack" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-[#090a0c] hover:bg-[#e5e7eb] transition-colors">
+      <a href="#unpack" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-[#080809] hover:bg-[#e5e7eb] transition-colors">
         Как запустить
       </a>
     </div>
   </header>
 
   <main id="top" class="relative z-10">
-    <!-- Главный блок -->
+    <!-- Главный блок (2 колонки на десктопе) -->
     <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-14 sm:pt-16 sm:pb-18">
       <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <!-- Левая колонка -->
         <div class="lg:col-span-7 space-y-5">
-          <!-- Полупрозрачная вставка для первого заголовка и описания -->
-          <div class="hero-glass-insert rounded-2xl p-6 sm:p-7 space-y-4">
-            <div class="inline-block px-3 py-1 rounded border border-white/25 bg-white/10 text-xs font-medium text-[#f3f4f6]">
+          <div class="dark-panel rounded-2xl p-6 sm:p-7 space-y-4">
+            <div class="inline-block px-3 py-1 rounded border border-[#28282e] bg-[#111113] text-xs font-medium text-[#e5e7eb]">
               Учебный ИИ помощник от TrenchHub
             </div>
 
@@ -209,80 +213,89 @@
             </h1>
 
             <p class="text-base sm:text-lg text-[#e5e7eb] leading-relaxed">
-              Это ИИ помощник от <strong class="text-white font-semibold">TrenchHub</strong>, который помогает делать домашние задания по школьным предметам: можно ввести условие текстом, прикрепить фото или вставить скриншот по <code class="px-1.5 py-0.5 rounded bg-white/15 text-white text-sm">Ctrl+V</code> и получить понятный пошаговый разбор.
+              Учебный помощник от <strong class="text-white font-semibold">TrenchHub</strong>: укажите предмет, автора, год издания книжки и класс, введите условие задания текстом, прикрепите фото (до 5 файлов) или вставьте скриншот по <code class="px-1.5 py-0.5 rounded bg-white/15 text-white text-sm">Ctrl+V</code>, чтобы получить понятный пошаговый разбор.
             </p>
           </div>
 
+          <!-- Переключатель платформы и кнопки скачивания / навигации -->
           <div class="flex flex-wrap items-center gap-3 pt-1">
-            <div class="inline-flex rounded-xl border border-white/25 bg-[#090a0c]/90 p-1" role="group" aria-label="Выбор платформы">
-              <button id="platformWinBtn" type="button" data-platform="win" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#090a0c] transition-colors cursor-pointer">
+            <div class="inline-flex rounded-xl border border-[#28282e] bg-[#0e0e11] p-1" role="group" aria-label="Выбор операционной системы">
+              <button
+                id="osWinBtn"
+                type="button"
+                class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#080809] transition-colors cursor-pointer"
+              >
                 Windows
               </button>
-              <button id="platformLinuxBtn" type="button" data-platform="linux" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#d1d5db] hover:text-white transition-colors cursor-pointer">
+              <button
+                id="osLinuxBtn"
+                type="button"
+                class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#b5b5bd] hover:text-white transition-colors cursor-pointer"
+              >
                 Linux
               </button>
             </div>
 
-            <a id="downloadReleaseBtn" href="https://github.com/TrenchHub/RootDevice_v1.0/releases/download/v1.0/WorkRob-win-x64.zip" download="WorkRob-win-x64.zip" class="px-5 py-3 rounded-xl text-sm font-bold bg-white text-[#090a0c] hover:bg-[#e5e7eb] transition-colors inline-flex items-center gap-2">
-              <span id="downloadLabel">Скачать для Windows</span>
-              <span id="downloadSizeBadge" class="px-2 py-0.5 rounded-md bg-black/10 text-xs font-semibold">51 861 КБ (50,6 МБ)</span>
+            <a
+              id="downloadBtn"
+              href="https://github.com/TrenchHub/RootDevice_v1.0/releases/download/v1.0/WorkRob-win-x64.zip"
+              download="WorkRob-win-x64.zip"
+              class="px-5 py-3 rounded-xl text-sm font-bold bg-white text-[#080809] hover:bg-[#e5e7eb] transition-colors inline-flex items-center gap-2"
+            >
+              <span id="downloadBtnText">Скачать для Windows (51 МБ)</span>
             </a>
-            <a href="#unpack" class="px-5 py-3 rounded-xl text-sm font-semibold border border-white/30 bg-[#090a0c]/85 text-white hover:bg-white/15 transition-colors">
+
+            <a href="#unpack" class="px-5 py-3 rounded-xl text-sm font-semibold border border-[#28282e] bg-[#0e0e11]/90 text-white hover:bg-white/10 transition-colors">
               Инструкция по распаковке
             </a>
-            <a href="#safety" class="px-5 py-3 rounded-xl text-sm font-semibold border border-white/30 bg-[#090a0c]/85 text-white hover:bg-white/15 transition-colors">
+
+            <a href="#safety" class="px-5 py-3 rounded-xl text-sm font-semibold border border-[#28282e] bg-[#0e0e11]/90 text-white hover:bg-white/10 transition-colors">
               Почему это не вирус
             </a>
           </div>
         </div>
 
-        <!-- Зелёная школьная мини-доска в деревянной рамке с полкой для мела и ластиком -->
+        <!-- Правая колонка: зелёная школьная доска -->
         <div class="lg:col-span-5">
-          <aside class="green-mini-board rounded-xl overflow-hidden" aria-label="Школьная доска о распаковке архива">
+          <aside class="green-board rounded-xl overflow-hidden" aria-label="Инструкция по распаковке и первому запуску">
             <div class="p-5 sm:p-6 space-y-3">
-              <!-- Меловые школьные рисунки на зелёной доске -->
-              <svg class="w-full h-16 text-[#f2fbf5]/95" viewBox="0 0 360 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Меловые зарисовки на доске -->
+              <svg class="w-full h-14 text-[#f2fbf5]/95" viewBox="0 0 360 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <!-- Солнце -->
-                  <circle cx="32" cy="28" r="10" />
-                  <path d="M32 8V13M32 43V48M12 28H17M47 28H52M18 14L22 18M42 38L46 42M46 14L42 18M22 38L18 42" />
-                  <!-- 2+2 -->
-                  <text x="72" y="36" fill="currentColor" stroke="none" font-size="22" font-family="Caveat, cursive" font-weight="700">2+2</text>
-                  <!-- Крестики-нолики -->
-                  <path d="M122 14V52M142 14V52M108 26H156M108 40H156" />
-                  <circle cx="115" cy="20" r="4" />
-                  <path d="M128 16L136 24M136 16L128 24" />
-                  <circle cx="132" cy="33" r="4" />
-                  <!-- Лампочка -->
-                  <path d="M202 12C193 12 188 18 188 25C188 30 191 33 193 36H211C213 33 216 30 216 25C216 18 211 12 202 12Z" />
-                  <path d="M195 40H209M197 44H207" />
-                  <!-- Шапочка выпускника -->
-                  <polygon points="268,14 242,24 268,34 294,24" />
-                  <path d="M252 29V39C252 43 284 43 284 39V29" />
-                  <!-- Часы -->
-                  <circle cx="328" cy="28" r="13" />
-                  <path d="M328 20V28L334 32" />
+                  <circle cx="30" cy="28" r="9" />
+                  <path d="M30 10V14M30 42V46M12 28H16M44 28H48M17 15L20 18M40 38L43 41M43 15L40 18M20 38L17 41" />
+                  <text x="68" y="36" fill="currentColor" stroke="none" font-size="22" font-family="Caveat, cursive" font-weight="700">2+2</text>
+                  <path d="M118 14V50M136 14V50M105 26H149M105 38H149" />
+                  <circle cx="111" cy="20" r="3.5" />
+                  <path d="M123 16L131 24M131 16L123 24" />
+                  <circle cx="127" cy="32" r="3.5" />
+                  <path d="M196 12C188 12 183 18 183 24C183 29 186 32 188 35H204C206 32 209 29 209 24C209 18 204 12 196 12Z" />
+                  <path d="M190 39H202M192 43H200" />
+                  <polygon points="262,14 238,23 262,32 286,23" />
+                  <path d="M247 28V37C247 41 277 41 277 37V28" />
+                  <circle cx="322" cy="28" r="12" />
+                  <path d="M322 20V28L328 32" />
                 </g>
               </svg>
 
-              <div id="boardTitle" class="chalk-title text-2xl sm:text-3xl font-bold text-white leading-none">
-                Обязательно распакуй!
+              <div id="boardHeading" class="chalk-heading text-2xl sm:text-3xl font-bold text-white leading-none">
+                Windows: обязательно распакуй!
               </div>
 
-              <p id="boardStep1" class="text-sm sm:text-[15px] text-[#f2fbf5] leading-relaxed">
-                Не запускай <strong class="font-bold text-white">WorkRob.exe</strong> прямо из ZIP-архива. Сначала распакуй все файлы в обычную папку.
+              <p id="boardExtractNote" class="text-sm sm:text-[15px] text-[#f2fbf5] leading-relaxed">
+                Не запускай <strong class="font-bold text-white">WorkRob.exe</strong> прямо из ZIP-архива. Сначала распакуй все файлы из архива в обычную папку и прочти <strong class="font-bold text-white">Прочитать!.txt</strong>.
               </p>
 
-              <p id="boardStep2" class="text-sm text-[#dcf0e3] leading-relaxed">
-                После распаковки открой <strong class="font-bold text-white">Прочитать!.txt</strong> и проверь лог <code class="text-white">%LocalAppData%\WorkRob\g4f\g4f.log</code> при ошибках запуска.
+              <p id="boardFirstRunNote" class="text-sm text-[#dcf0e3] leading-relaxed">
+                При первом запуске скачиваются компоненты и выполняется <code class="text-white">pip install</code> - кнопка «Сгенерировать ответ» остаётся серой, пока всё не будет готово. Лог: <code class="text-white">%LocalAppData%\WorkRob\g4f\g4f.log</code>.
               </p>
             </div>
 
-            <!-- Полка с мелом и ластиком -->
-            <div class="chalk-tray px-4 py-2 flex items-center justify-end gap-3">
-              <span class="inline-block w-9 h-2.5 rounded-sm bg-white/95 shadow-sm"></span>
-              <span class="inline-block w-7 h-2.5 rounded-sm bg-[#f5e7a3]/90 shadow-sm"></span>
-              <span class="inline-flex rounded-sm overflow-hidden shadow-sm border border-black/30">
+            <!-- Полочка с мелом и ластиком -->
+            <div class="chalk-ledge px-4 py-2 flex items-center justify-end gap-3">
+              <span class="inline-block w-9 h-2.5 rounded-sm bg-white/95"></span>
+              <span class="inline-block w-7 h-2.5 rounded-sm bg-[#f5e7a3]/90"></span>
+              <span class="inline-flex rounded-sm overflow-hidden border border-black/30">
                 <span class="w-6 h-3 bg-[#c85a48] inline-block"></span>
                 <span class="w-4 h-3 bg-[#e6d5b8] inline-block"></span>
               </span>
@@ -295,29 +308,29 @@
     <!-- О программе -->
     <section id="about" class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
       <div class="mb-8">
-        <div class="text-xs font-semibold uppercase tracking-wider text-[#d1d5db] mb-1.5">1. О программе</div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-[#b5b5bd] mb-1.5">1. О программе</div>
         <h2 class="text-2xl sm:text-3xl font-bold text-white">ИИ для домашних заданий от TrenchHub</h2>
       </div>
 
       <div class="grid md:grid-cols-3 gap-6">
-        <div class="mono-card rounded-2xl p-6 space-y-2.5">
+        <div class="dark-panel rounded-2xl p-6 space-y-2.5">
           <h3 class="text-lg font-bold text-white">Помощь с домашкой</h3>
           <p class="text-sm text-[#d1d5db] leading-relaxed">
-            WorkRob создан командой <strong class="text-white">TrenchHub</strong>, чтобы помогать делать домашние задания по математике, физике, языкам и другим школьным предметам.
+            WorkRob создан командой <strong class="text-white">TrenchHub</strong> для разбора заданий по математике, физике, языкам и другим школьным предметам с учётом класса, автора и года книжки.
           </p>
         </div>
 
-        <div class="mono-card rounded-2xl p-6 space-y-2.5">
+        <div class="dark-panel rounded-2xl p-6 space-y-2.5">
           <h3 class="text-lg font-bold text-white">Текст, фото и скриншоты</h3>
           <p class="text-sm text-[#d1d5db] leading-relaxed">
-            Вводи условие вручную, перетаскивай картинку в окно или вставляй скриншот по <code class="text-white">Ctrl+V</code> - ИИ разберёт задание и покажет шаги решения.
+            Вводите условие текстом, прикрепляйте фото заданий или вставляйте скриншот прямо из буфера обмена по <code class="text-white">Ctrl+V</code>, а также перетаскивайте файлы мышью в окно приложения.
           </p>
         </div>
 
-        <div class="mono-card rounded-2xl p-6 space-y-2.5">
-          <h3 class="text-lg font-bold text-white">Простой формат</h3>
+        <div class="dark-panel rounded-2xl p-6 space-y-2.5">
+          <h3 class="text-lg font-bold text-white">Готовность к запуску</h3>
           <p class="text-sm text-[#d1d5db] leading-relaxed">
-            Выбираешь предмет и класс, добавляешь задание и получаешь понятный ответ без лишней суеты.
+            При первом старте приложение автоматически подготавливает локальный сервер <code class="text-white">g4f</code> и зависимости через <code class="text-white">pip install</code>; на это время кнопка «Сгенерировать ответ» остаётся серой.
           </p>
         </div>
       </div>
@@ -325,34 +338,34 @@
 
     <!-- Почему это не вирус -->
     <section id="safety" class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-      <div class="mono-card rounded-2xl p-6 sm:p-8 space-y-6">
+      <div class="dark-panel rounded-2xl p-6 sm:p-8 space-y-6">
         <div class="space-y-2 max-w-3xl">
-          <div class="text-xs font-semibold uppercase tracking-wider text-[#d1d5db]">2. Безопасность</div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-[#b5b5bd]">2. Безопасность</div>
           <h2 class="text-2xl sm:text-3xl font-bold text-white">Почему WorkRob - не вирус</h2>
           <p class="text-sm sm:text-base text-[#e5e7eb] leading-relaxed">
-            WorkRob - это честный учебный ИИ помощник для домашних заданий от <strong class="text-white">TrenchHub</strong>. Если Windows SmartScreen или антивирус при первом запуске ругаются на файл, этому есть простые причины:
+            WorkRob - это учебный ИИ помощник от <strong class="text-white">TrenchHub</strong>. Если браузер или система предупреждают о скачанном архиве или новом бинарном файле, этому есть обычные технические причины:
           </p>
         </div>
 
         <div class="grid md:grid-cols-3 gap-5 text-sm">
-          <div class="rounded-xl border border-white/15 bg-black/55 p-4 space-y-1.5">
+          <div class="rounded-xl border border-[#28282e] bg-[#080809]/80 p-4 space-y-1.5">
             <div class="font-semibold text-white">Нет платного сертификата</div>
             <p class="text-[#d1d5db] leading-relaxed">
-              Небольшие авторские и проектные программы без дорогой цифровой подписи часто вызывают предупреждение SmartScreen.
+              Независимые проектные сборки без коммерческого сертификата подписи часто помечаются как незнакомые при первом запуске.
             </p>
           </div>
 
-          <div class="rounded-xl border border-white/15 bg-black/55 p-4 space-y-1.5">
-            <div class="font-semibold text-white">Сборка в один файл</div>
+          <div class="rounded-xl border border-[#28282e] bg-[#080809]/80 p-4 space-y-1.5">
+            <div class="font-semibold text-white">Автонастройка при старте</div>
             <p class="text-[#d1d5db] leading-relaxed">
-              Упакованные исполняемые файлы, которые сами разворачивают компоненты при старте, антивирусы иногда проверяют строже обычного.
+              Приложение при первом запуске скачивает нужные пакеты и запускает фоновый процесс <code class="text-white">g4f</code> на локальном порту, что эвристика иногда проверяет строже.
             </p>
           </div>
 
-          <div class="rounded-xl border border-white/15 bg-black/55 p-4 space-y-1.5">
+          <div class="rounded-xl border border-[#28282e] bg-[#080809]/80 p-4 space-y-1.5">
             <div class="font-semibold text-white">Только для учёбы</div>
             <p class="text-[#d1d5db] leading-relaxed">
-              Программа от <strong class="text-white">TrenchHub</strong> создана исключительно для работы с учебными заданиями и не содержит вирусов.
+              Релиз распространяется через GitHub Releases <code class="text-white">RootDevice_v1.0</code> и предназначен исключительно для помощи с учебными заданиями.
             </p>
           </div>
         </div>
@@ -362,94 +375,98 @@
     <!-- Распаковка и запуск -->
     <section id="unpack" class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
       <div class="mb-8">
-        <div class="text-xs font-semibold uppercase tracking-wider text-[#d1d5db] mb-1.5">3. Распаковка</div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-[#b5b5bd] mb-1.5">3. Распаковка</div>
         <h2 class="text-2xl sm:text-3xl font-bold text-white">Обязательно распакуй архив перед запуском</h2>
       </div>
 
       <div class="grid lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-7 mono-card rounded-2xl p-6 sm:p-8 space-y-5">
+        <div class="lg:col-span-7 dark-panel rounded-2xl p-6 sm:p-8 space-y-5">
           <div class="flex items-center justify-between gap-4 flex-wrap">
             <h3 class="text-lg font-bold text-white">Как правильно запустить</h3>
-            <button id="copyGuideBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-white/30 bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer">
+            <button
+              id="copyGuideBtn"
+              type="button"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-[#28282e] bg-[#141418] text-white hover:bg-white/15 transition-colors cursor-pointer"
+            >
               Скопировать инструкцию
             </button>
           </div>
 
           <ol class="space-y-4 text-sm sm:text-base text-[#e5e7eb] list-decimal list-inside">
             <li>
-              <strong class="text-white">Распакуй архив</strong> в обычную папку (например, на Рабочий стол или в каталог пользователя). Не запускай файл прямо из ZIP-архива.
+              <strong class="text-white">Распакуйте архив</strong> в обычную папку (например, на Рабочий стол или в домашний каталог). Не запускайте программу напрямую изнутри ZIP-архива.
             </li>
             <li>
-              <strong class="text-white">Открой файл <code class="text-white">Прочитать!.txt</code></strong> в распакованной папке и посмотри подсказки перед стартом.
+              <strong class="text-white">Откройте <code class="text-white">Прочитать!.txt</code></strong> в распакованной папке и проверьте инструкции перед первым запуском.
             </li>
             <li>
-              <strong class="text-white">Запусти программу</strong> (на Windows - <code class="text-white">WorkRob.exe</code>, на Linux - <code class="text-white">chmod +x WorkRob && ./WorkRob</code>) и оставь включённый интернет для первого запуска компонентов. Пока скачивается <code class="text-white">gpt4free</code> и идёт <code class="text-white">pip install</code>, кнопка «Сгенерировать ответ» будет серой и заблокированной.
+              <strong class="text-white">Запустите WorkRob</strong> (на Windows - <code class="text-white">WorkRob.exe</code>, на Linux - <code class="text-white">chmod +x WorkRob && ./WorkRob</code>) с включённым интернетом. Пока идёт скачивание и <code class="text-white">pip install</code>, кнопка «Сгенерировать ответ» будет серой до готовности сервера.
             </li>
           </ol>
 
-          <div id="copyNotice" class="hidden text-xs text-white border border-white/30 bg-white/10 rounded-lg px-3.5 py-2">
-            Инструкция скопирована.
+          <div id="copyFeedback" class="hidden text-xs text-white border border-[#3a3a44] bg-white/10 rounded-lg px-3.5 py-2">
+            Инструкция скопирована в буфер обмена.
           </div>
         </div>
 
-        <div class="lg:col-span-5 mono-card rounded-2xl p-6 space-y-4">
+        <div class="lg:col-span-5 dark-panel rounded-2xl p-6 space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-bold text-white">Чек-лист перед стартом</h3>
-            <span id="checkCount" class="text-xs text-[#d1d5db]">0 из 3</span>
+            <span id="checklistProgress" class="text-xs text-[#b5b5bd]">0 из 3</span>
           </div>
 
           <div class="space-y-2.5 text-sm">
-            <label class="flex items-start gap-3 p-3 rounded-xl border border-white/15 bg-black/50 cursor-pointer">
-              <input type="checkbox" class="step-check mt-0.5 accent-white w-4 h-4 cursor-pointer" />
-              <span class="step-label text-[#e5e7eb]">Архив распакован в отдельную папку</span>
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-[#28282e] bg-[#080809]/80 cursor-pointer">
+              <input type="checkbox" class="checklist-input mt-0.5 accent-white w-4 h-4 cursor-pointer" />
+              <span class="checklist-text text-[#e5e7eb]">Архив распакован в отдельную папку</span>
             </label>
 
-            <label class="flex items-start gap-3 p-3 rounded-xl border border-white/15 bg-black/50 cursor-pointer">
-              <input type="checkbox" class="step-check mt-0.5 accent-white w-4 h-4 cursor-pointer" />
-              <span class="step-label text-[#e5e7eb]">Файл <code class="text-white">Прочитать!.txt</code> прочитан</span>
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-[#28282e] bg-[#080809]/80 cursor-pointer">
+              <input type="checkbox" class="checklist-input mt-0.5 accent-white w-4 h-4 cursor-pointer" />
+              <span class="checklist-text text-[#e5e7eb]">Файл <code class="text-white">Прочитать!.txt</code> прочитан</span>
             </label>
 
-            <label class="flex items-start gap-3 p-3 rounded-xl border border-white/15 bg-black/50 cursor-pointer">
-              <input type="checkbox" class="step-check mt-0.5 accent-white w-4 h-4 cursor-pointer" />
-              <span class="step-label text-[#e5e7eb]">Интернет работает для первого запуска</span>
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-[#28282e] bg-[#080809]/80 cursor-pointer">
+              <input type="checkbox" class="checklist-input mt-0.5 accent-white w-4 h-4 cursor-pointer" />
+              <span class="checklist-text text-[#e5e7eb]">Интернет работает для загрузки и <code class="text-white">pip install</code></span>
             </label>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Вопросы -->
+    <!-- Частые вопросы -->
     <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
       <h2 class="text-2xl sm:text-3xl font-bold text-white mb-6">Частые вопросы</h2>
 
       <div class="space-y-3">
-        <details class="mono-card rounded-xl p-5 group">
+        <details class="dark-panel rounded-xl p-5 group">
           <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-4">
-            <span>Зачем обязательно распаковывать архив?</span>
-            <span class="text-[#d1d5db] text-lg group-open:rotate-45 transition-transform">+</span>
+            <span>Почему кнопка «Сгенерировать ответ» серая при первом запуске?</span>
+            <span class="text-[#b5b5bd] text-lg group-open:rotate-45 transition-transform">+</span>
           </summary>
           <p class="mt-2.5 text-sm text-[#d1d5db] leading-relaxed">
-            При запуске изнутри ZIP-архива программа может работать некорректно или не увидеть соседние файлы, включая <code class="text-white">Прочитать!.txt</code>.
+            Во время первого старта скачиваются нужные компоненты и выполняется <code class="text-white">pip install</code>, чтобы поднять локальный сервер. Как только подготовка завершится, кнопка станет активной.
           </p>
         </details>
 
-        <details class="mono-card rounded-xl p-5 group">
+        <details class="dark-panel rounded-xl p-5 group">
           <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-4">
-            <span>Что лежит в файле «Прочитать!.txt»?</span>
-            <span class="text-[#d1d5db] text-lg group-open:rotate-45 transition-transform">+</span>
+            <span>Где смотреть лог, если сервер не запустился?</span>
+            <span class="text-[#b5b5bd] text-lg group-open:rotate-45 transition-transform">+</span>
           </summary>
           <p class="mt-2.5 text-sm text-[#d1d5db] leading-relaxed">
-            Короткая памятка по распаковке, запуску и работе с заданиями в <strong class="text-white">WorkRob</strong>.
+            На Windows лог сохраняется по пути <code class="text-white">%LocalAppData%\WorkRob\g4f\g4f.log</code>, а на Linux - по пути <code class="text-white">~/.local/share/WorkRob/g4f/g4f.log</code>.
           </p>
         </details>
 
-        <details class="mono-card rounded-xl p-5 group">
+        <details class="dark-panel rounded-xl p-5 group">
           <summary class="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-4">
             <span>Это точно безопасно?</span>
-            <span class="text-[#d1d5db] text-lg group-open:rotate-45 transition-transform">+</span>
+            <span class="text-[#b5b5bd] text-lg group-open:rotate-45 transition-transform">+</span>
           </summary>
           <p class="mt-2.5 text-sm text-[#d1d5db] leading-relaxed">
-            Да, это ИИ помощник для домашних заданий от <strong class="text-white">TrenchHub</strong>, а не вирус.
+            Да, WorkRob - это учебный ИИ помощник для домашних заданий от <strong class="text-white">TrenchHub</strong>, а не вирус.
           </p>
         </details>
       </div>
@@ -457,126 +474,131 @@
   </main>
 
   <!-- Подвал -->
-  <footer class="relative z-10 border-t border-white/20 bg-[#090a0c]/90 mt-8">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-[#d1d5db]">
+  <footer class="relative z-10 border-t border-[#28282e] bg-[#080809]/92 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-[#b5b5bd]">
       <div><strong class="text-white">WorkRob</strong> - проект <strong class="text-white">TrenchHub</strong></div>
-      <div>Перед запуском распакуйте архив и откройте <code class="text-white">Прочитать!.txt</code></div>
+      <div>Сначала распакуйте архив в обычную папку и прочтите <code class="text-white">Прочитать!.txt</code></div>
     </div>
   </footer>
 
   <script>
-    const PLATFORM_CONFIG = {
+    const OS_DATA = {
       win: {
-        label: 'Скачать для Windows',
+        buttonText: 'Скачать для Windows (51 МБ)',
         url: 'https://github.com/TrenchHub/RootDevice_v1.0/releases/download/v1.0/WorkRob-win-x64.zip',
         fileName: 'WorkRob-win-x64.zip',
-        size: '(50,6 МБ)',
-        boardTitle: 'Windows: обязательно распакуй!',
-        boardStep1: 'Не запускай <strong class="font-bold text-white">WorkRob.exe</strong> прямо из ZIP-архива. Сначала распакуй <code class="text-white">WorkRob-win-x64.zip</code> в обычную папку и прочти <strong class="font-bold text-white">Прочитать!.txt</strong>.',
-        boardStep2: 'При первом запуске идёт скачивание компонентов и <code class="text-white">pip install</code> - кнопка «Сгенерировать ответ» будет серой до готовности. Лог: <code class="text-white">%LocalAppData%\\WorkRob\\g4f\\g4f.log</code>.',
-        guideText: [
-          'WorkRob (TrenchHub) - Windows:',
-          '1. Обязательно распакуйте WorkRob-win-x64.zip (51 861 КБ / 50,6 МБ) в обычную папку перед запуском.',
-          '2. Прочитайте файл «Прочитать!.txt» внутри папки.',
-          '3. Запустите WorkRob.exe и дождитесь завершения pip install (кнопка «Сгенерировать ответ» на время установки серая).'
+        boardHeading: 'Windows: обязательно распакуй!',
+        boardExtractNote: 'Не запускай <strong class="font-bold text-white">WorkRob.exe</strong> прямо из ZIP-архива. Сначала распакуй <code class="text-white">WorkRob-win-x64.zip</code> в обычную папку и прочти <strong class="font-bold text-white">Прочитать!.txt</strong>.',
+        boardFirstRunNote: 'При первом запуске скачиваются компоненты и выполняется <code class="text-white">pip install</code> - кнопка «Сгенерировать ответ» остаётся серой, пока всё не будет готово. Лог: <code class="text-white">%LocalAppData%\\WorkRob\\g4f\\g4f.log</code>.',
+        copyText: [
+          'WorkRob (TrenchHub) - Windows (51 МБ):',
+          '1. Распакуйте WorkRob-win-x64.zip в обычную папку (не запускайте из ZIP).',
+          '2. Прочтите файл «Прочитать!.txt» внутри папки.',
+          '3. Запустите WorkRob.exe и дождитесь завершения pip install (кнопка «Сгенерировать ответ» во время установки серая).',
+          '4. Лог при ошибках: %LocalAppData%\\WorkRob\\g4f\\g4f.log'
         ].join('\n')
       },
       linux: {
-        label: 'Скачать для Linux',
+        buttonText: 'Скачать для Linux (49 МБ)',
         url: 'https://github.com/TrenchHub/RootDevice_v1.0/releases/download/v1.0/WorkRob-linux-x64.zip',
         fileName: 'WorkRob-linux-x64.zip',
-        size: '(49,0 МБ)',
-        boardTitle: 'Linux: распакуй и дай права на запуск!',
-        boardStep1: 'Распакуй <code class="text-white">WorkRob-linux-x64.zip</code> в папку, прочти <strong class="font-bold text-white">Прочитать!.txt</strong> и выполни <code class="text-white">chmod +x WorkRob && ./WorkRob</code> в терминале.',
-        boardStep2: 'На первом запуске идёт скачивание и <code class="text-white">pip install</code> - кнопка «Сгенерировать ответ» будет серой до старта сервера. Лог: <code class="text-white">~/.local/share/WorkRob/g4f/g4f.log</code>.',
-        guideText: [
-          'WorkRob (TrenchHub) - Linux:',
-          '1. Распакуйте WorkRob-linux-x64.zip (50 168 КБ / 49,0 МБ) в обычную папку.',
-          '2. Прочитайте «Прочитать!.txt» и выполните в терминале: chmod +x WorkRob && ./WorkRob',
-          '3. Дождитесь завершения pip install (кнопка «Сгенерировать ответ» во время загрузки серая).'
+        boardHeading: 'Linux: распакуй и дай права на запуск!',
+        boardExtractNote: 'Не запускай бинарник прямо из ZIP-архива. Распакуй <code class="text-white">WorkRob-linux-x64.zip</code> в обычную папку, прочти <strong class="font-bold text-white">Прочитать!.txt</strong> и выполни <code class="text-white">chmod +x WorkRob && ./WorkRob</code>.',
+        boardFirstRunNote: 'При первом запуске скачиваются компоненты и выполняется <code class="text-white">pip install</code> - кнопка «Сгенерировать ответ» остаётся серой, пока сервер не запустится. Лог: <code class="text-white">~/.local/share/WorkRob/g4f/g4f.log</code>.',
+        copyText: [
+          'WorkRob (TrenchHub) - Linux (49 МБ):',
+          '1. Распакуйте WorkRob-linux-x64.zip в обычную папку (не запускайте из ZIP).',
+          '2. Прочтите файл «Прочитать!.txt» внутри папки.',
+          '3. Выполните в терминале: chmod +x WorkRob && ./WorkRob',
+          '4. Дождитесь завершения pip install (кнопка «Сгенерировать ответ» во время установки серая).',
+          '5. Лог при ошибках: ~/.local/share/WorkRob/g4f/g4f.log'
         ].join('\n')
       }
     };
 
-    let currentPlatform = 'win';
+    let selectedOs = 'win';
 
-    const winBtn = document.getElementById('platformWinBtn');
-    const linuxBtn = document.getElementById('platformLinuxBtn');
-    const downloadBtn = document.getElementById('downloadReleaseBtn');
-    const downloadLabel = document.getElementById('downloadLabel');
-    const downloadSizeBadge = document.getElementById('downloadSizeBadge');
-    const boardTitle = document.getElementById('boardTitle');
-    const boardStep1 = document.getElementById('boardStep1');
-    const boardStep2 = document.getElementById('boardStep2');
+    const osWinBtn = document.getElementById('osWinBtn');
+    const osLinuxBtn = document.getElementById('osLinuxBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const downloadBtnText = document.getElementById('downloadBtnText');
+    const boardHeading = document.getElementById('boardHeading');
+    const boardExtractNote = document.getElementById('boardExtractNote');
+    const boardFirstRunNote = document.getElementById('boardFirstRunNote');
 
-    function setPlatform(platform) {
-      const cfg = PLATFORM_CONFIG[platform];
-      if (!cfg) return;
-      currentPlatform = platform;
+    function applyPlatform(osKey) {
+      const config = OS_DATA[osKey];
+      if (!config) return;
+      selectedOs = osKey;
 
-      if (winBtn && linuxBtn) {
-        const isWin = platform === 'win';
-        winBtn.className = isWin
-          ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#090a0c] transition-colors cursor-pointer'
-          : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#d1d5db] hover:text-white transition-colors cursor-pointer';
-        linuxBtn.className = !isWin
-          ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#090a0c] transition-colors cursor-pointer'
-          : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#d1d5db] hover:text-white transition-colors cursor-pointer';
+      const activeClasses = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#080809] transition-colors cursor-pointer';
+      const inactiveClasses = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#b5b5bd] hover:text-white transition-colors cursor-pointer';
+
+      if (osWinBtn && osLinuxBtn) {
+        osWinBtn.className = osKey === 'win' ? activeClasses : inactiveClasses;
+        osLinuxBtn.className = osKey === 'linux' ? activeClasses : inactiveClasses;
       }
 
       if (downloadBtn) {
-        downloadBtn.setAttribute('href', cfg.url);
-        downloadBtn.setAttribute('download', cfg.fileName);
+        downloadBtn.setAttribute('href', config.url);
+        downloadBtn.setAttribute('download', config.fileName);
       }
-      if (downloadLabel) downloadLabel.textContent = cfg.label;
-      if (downloadSizeBadge) downloadSizeBadge.textContent = cfg.size;
-      if (boardTitle) boardTitle.textContent = cfg.boardTitle;
-      if (boardStep1) boardStep1.innerHTML = cfg.boardStep1;
-      if (boardStep2) boardStep2.innerHTML = cfg.boardStep2;
-    }
-
-    winBtn?.addEventListener('click', () => setPlatform('win'));
-    linuxBtn?.addEventListener('click', () => setPlatform('linux'));
-    setPlatform('win');
-
-    const boxes = Array.from(document.querySelectorAll('.step-check'));
-    const countEl = document.getElementById('checkCount');
-
-    function syncCheckCount() {
-      const done = boxes.filter((b) => b.checked).length;
-      if (countEl) {
-        countEl.textContent = `${done} из ${boxes.length}`;
+      if (downloadBtnText) {
+        downloadBtnText.textContent = config.buttonText;
+      }
+      if (boardHeading) {
+        boardHeading.textContent = config.boardHeading;
+      }
+      if (boardExtractNote) {
+        boardExtractNote.innerHTML = config.boardExtractNote;
+      }
+      if (boardFirstRunNote) {
+        boardFirstRunNote.innerHTML = config.boardFirstRunNote;
       }
     }
 
-    boxes.forEach((b) => b.addEventListener('change', syncCheckCount));
-    syncCheckCount();
+    osWinBtn?.addEventListener('click', () => applyPlatform('win'));
+    osLinuxBtn?.addEventListener('click', () => applyPlatform('linux'));
+    applyPlatform('win');
 
+    // Счётчик чек-листа перед стартом
+    const checkInputs = Array.from(document.querySelectorAll('.checklist-input'));
+    const progressLabel = document.getElementById('checklistProgress');
+
+    function updateProgress() {
+      const checkedCount = checkInputs.filter((el) => el.checked).length;
+      if (progressLabel) {
+        progressLabel.textContent = `${checkedCount} из ${checkInputs.length}`;
+      }
+    }
+
+    checkInputs.forEach((el) => el.addEventListener('change', updateProgress));
+    updateProgress();
+
+    // Копирование инструкции для выбранной ОС через execCommand
     const copyBtn = document.getElementById('copyGuideBtn');
-    const copyNotice = document.getElementById('copyNotice');
+    const copyFeedback = document.getElementById('copyFeedback');
 
     copyBtn?.addEventListener('click', () => {
-      const cfg = PLATFORM_CONFIG[currentPlatform] || PLATFORM_CONFIG.win;
-      const text = cfg.guideText;
-
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
+      const currentConfig = OS_DATA[selectedOs] || OS_DATA.win;
+      const helperArea = document.createElement('textarea');
+      helperArea.value = currentConfig.copyText;
+      helperArea.setAttribute('readonly', '');
+      helperArea.style.position = 'fixed';
+      helperArea.style.opacity = '0';
+      document.body.appendChild(helperArea);
+      helperArea.select();
 
       try {
         document.execCommand('copy');
-        if (copyNotice) {
-          copyNotice.classList.remove('hidden');
-          setTimeout(() => copyNotice.classList.add('hidden'), 2400);
+        if (copyFeedback) {
+          copyFeedback.classList.remove('hidden');
+          setTimeout(() => copyFeedback.classList.add('hidden'), 2400);
         }
       } catch (_) {
-        // Игнорируем ошибку копирования
+        // Ошибка копирования игнорируется
       } finally {
-        document.body.removeChild(ta);
+        document.body.removeChild(helperArea);
       }
     });
   </script>
