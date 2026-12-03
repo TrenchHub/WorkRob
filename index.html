@@ -214,9 +214,18 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
-            <a href="https://github.com/TrenchHub/RootDevice_v1.0/releases/download/v1.0/WorkRob-win-x64.zip" download="WorkRob-win-x64.zip" class="px-5 py-3 rounded-xl text-sm font-bold bg-white text-[#090a0c] hover:bg-[#e5e7eb] transition-colors inline-flex items-center gap-2">
-              <span>Скачать</span>
-              <span class="px-2 py-0.5 rounded-md bg-black/10 text-xs font-semibold">47 MB</span>
+            <div class="inline-flex rounded-xl border border-white/25 bg-[#090a0c]/90 p-1" role="group" aria-label="Выбор платформы">
+              <button id="platformWinBtn" type="button" data-platform="win" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#090a0c] transition-colors cursor-pointer">
+                Windows
+              </button>
+              <button id="platformLinuxBtn" type="button" data-platform="linux" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#d1d5db] hover:text-white transition-colors cursor-pointer">
+                Linux
+              </button>
+            </div>
+
+            <a id="downloadReleaseBtn" href="https://github.com/TrenchHub/RootDevice_v1.0/releases/download/v1.0/WorkRob-win-x64.zip" download="WorkRob-win-x64.zip" class="px-5 py-3 rounded-xl text-sm font-bold bg-white text-[#090a0c] hover:bg-[#e5e7eb] transition-colors inline-flex items-center gap-2">
+              <span id="downloadLabel">Скачать для Windows</span>
+              <span id="downloadSizeBadge" class="px-2 py-0.5 rounded-md bg-black/10 text-xs font-semibold">47 MB</span>
             </a>
             <a href="#unpack" class="px-5 py-3 rounded-xl text-sm font-semibold border border-white/30 bg-[#090a0c]/85 text-white hover:bg-white/15 transition-colors">
               Инструкция по распаковке
@@ -256,16 +265,16 @@
                 </g>
               </svg>
 
-              <div class="chalk-title text-2xl sm:text-3xl font-bold text-white leading-none">
+              <div id="boardTitle" class="chalk-title text-2xl sm:text-3xl font-bold text-white leading-none">
                 Обязательно распакуй!
               </div>
 
-              <p class="text-sm sm:text-[15px] text-[#f2fbf5] leading-relaxed">
+              <p id="boardStep1" class="text-sm sm:text-[15px] text-[#f2fbf5] leading-relaxed">
                 Не запускай <strong class="font-bold text-white">WorkRob.exe</strong> прямо из ZIP-архива. Сначала распакуй все файлы в обычную папку.
               </p>
 
-              <p class="text-sm text-[#dcf0e3] leading-relaxed">
-                После распаковки открой <strong class="font-bold text-white">Прочитать!.txt</strong> - там короткая инструкция перед запуском.
+              <p id="boardStep2" class="text-sm text-[#dcf0e3] leading-relaxed">
+                После распаковки открой <strong class="font-bold text-white">Прочитать!.txt</strong> и проверь лог <code class="text-white">%LocalAppData%\WorkRob\g4f\g4f.log</code> при ошибках запуска.
               </p>
             </div>
 
@@ -368,13 +377,13 @@
 
           <ol class="space-y-4 text-sm sm:text-base text-[#e5e7eb] list-decimal list-inside">
             <li>
-              <strong class="text-white">Распакуй архив</strong> в обычную папку (например, на Рабочий стол). Не запускай файл прямо из ZIP-архива.
+              <strong class="text-white">Распакуй архив</strong> в обычную папку (например, на Рабочий стол или в каталог пользователя). Не запускай файл прямо из ZIP-архива.
             </li>
             <li>
               <strong class="text-white">Открой файл <code class="text-white">Прочитать!.txt</code></strong> в распакованной папке и посмотри подсказки перед стартом.
             </li>
             <li>
-              <strong class="text-white">Запусти <code class="text-white">WorkRob.exe</code></strong> и оставь включённый интернет для первого запуска компонентов.
+              <strong class="text-white">Запусти программу</strong> (на Windows - <code class="text-white">WorkRob.exe</code>, на Linux - <code class="text-white">chmod +x WorkRob && ./WorkRob</code>) и оставь включённый интернет для первого запуска компонентов.
             </li>
           </ol>
 
@@ -456,6 +465,80 @@
   </footer>
 
   <script>
+    const PLATFORM_CONFIG = {
+      win: {
+        label: 'Скачать для Windows',
+        url: 'https://github.com/TrenchHub/RootDevice_v1.0/releases/download/v1.0/WorkRob-win-x64.zip',
+        fileName: 'WorkRob-win-x64.zip',
+        size: '47 MB',
+        boardTitle: 'Windows: обязательно распакуй!',
+        boardStep1: 'Не запускай <strong class="font-bold text-white">WorkRob.exe</strong> прямо из ZIP-архива. Сначала распакуй <code class="text-white">WorkRob-win-x64.zip</code> в обычную папку.',
+        boardStep2: 'Открой <strong class="font-bold text-white">Прочитать!.txt</strong>. При ошибках запуска проверь лог: <code class="text-white">%LocalAppData%\\WorkRob\\g4f\\g4f.log</code>.',
+        guideText: [
+          'WorkRob (TrenchHub) - Windows:',
+          '1. Обязательно распакуйте WorkRob-win-x64.zip в обычную папку перед запуском.',
+          '2. Прочитайте файл «Прочитать!.txt» внутри папки.',
+          '3. Запустите WorkRob.exe (нужен интернет для pip install и g4f).'
+        ].join('\n')
+      },
+      linux: {
+        label: 'Скачать для Linux',
+        url: 'https://github.com/TrenchHub/RootDevice_v1.0/releases/download/v1.0/WorkRob-linux-x64.zip',
+        fileName: 'WorkRob-linux-x64.zip',
+        size: '47 MB',
+        boardTitle: 'Linux: распакуй и дай права на запуск!',
+        boardStep1: 'Распакуй <code class="text-white">WorkRob-linux-x64.zip</code> в папку, затем выполни <code class="text-white">chmod +x WorkRob && ./WorkRob</code> в терминале.',
+        boardStep2: 'Проверь <strong class="font-bold text-white">Прочитать!.txt</strong>. Лог сервера при ошибках: <code class="text-white">~/.local/share/WorkRob/g4f/g4f.log</code> (или <code class="text-white">/tmp/WorkRob</code>).',
+        guideText: [
+          'WorkRob (TrenchHub) - Linux:',
+          '1. Распакуйте WorkRob-linux-x64.zip в обычную папку.',
+          '2. Откройте терминал в папке и выполните: chmod +x WorkRob && ./WorkRob',
+          '3. Прочитайте «Прочитать!.txt» и при ошибках проверьте лог g4f.log.'
+        ].join('\n')
+      }
+    };
+
+    let currentPlatform = 'win';
+
+    const winBtn = document.getElementById('platformWinBtn');
+    const linuxBtn = document.getElementById('platformLinuxBtn');
+    const downloadBtn = document.getElementById('downloadReleaseBtn');
+    const downloadLabel = document.getElementById('downloadLabel');
+    const downloadSizeBadge = document.getElementById('downloadSizeBadge');
+    const boardTitle = document.getElementById('boardTitle');
+    const boardStep1 = document.getElementById('boardStep1');
+    const boardStep2 = document.getElementById('boardStep2');
+
+    function setPlatform(platform) {
+      const cfg = PLATFORM_CONFIG[platform];
+      if (!cfg) return;
+      currentPlatform = platform;
+
+      if (winBtn && linuxBtn) {
+        const isWin = platform === 'win';
+        winBtn.className = isWin
+          ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#090a0c] transition-colors cursor-pointer'
+          : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#d1d5db] hover:text-white transition-colors cursor-pointer';
+        linuxBtn.className = !isWin
+          ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-[#090a0c] transition-colors cursor-pointer'
+          : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#d1d5db] hover:text-white transition-colors cursor-pointer';
+      }
+
+      if (downloadBtn) {
+        downloadBtn.setAttribute('href', cfg.url);
+        downloadBtn.setAttribute('download', cfg.fileName);
+      }
+      if (downloadLabel) downloadLabel.textContent = cfg.label;
+      if (downloadSizeBadge) downloadSizeBadge.textContent = cfg.size;
+      if (boardTitle) boardTitle.textContent = cfg.boardTitle;
+      if (boardStep1) boardStep1.innerHTML = cfg.boardStep1;
+      if (boardStep2) boardStep2.innerHTML = cfg.boardStep2;
+    }
+
+    winBtn?.addEventListener('click', () => setPlatform('win'));
+    linuxBtn?.addEventListener('click', () => setPlatform('linux'));
+    setPlatform('win');
+
     const boxes = Array.from(document.querySelectorAll('.step-check'));
     const countEl = document.getElementById('checkCount');
 
@@ -473,12 +556,8 @@
     const copyNotice = document.getElementById('copyNotice');
 
     copyBtn?.addEventListener('click', () => {
-      const text = [
-        'WorkRob (TrenchHub):',
-        '1. Обязательно распакуйте ZIP-архив в обычную папку перед запуском.',
-        '2. Прочитайте файл «Прочитать!.txt» внутри папки.',
-        '3. Запустите WorkRob.exe (для первого запуска нужен интернет).'
-      ].join('\n');
+      const cfg = PLATFORM_CONFIG[currentPlatform] || PLATFORM_CONFIG.win;
+      const text = cfg.guideText;
 
       const ta = document.createElement('textarea');
       ta.value = text;
